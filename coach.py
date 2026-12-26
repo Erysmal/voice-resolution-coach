@@ -5,7 +5,14 @@ from groq import Groq
 load_dotenv()
 client = Groq(api_key=os.environ["GROQ_API_KEY"])
 
-resolution = input("What is your 2027 resolution? ")
+with open("resolution.m4a", "rb") as audio_file:
+    transcription = client.audio.transcriptions.create(
+        file=audio_file,
+        model="whisper-large-v3-turbo",
+    )
+
+resolution = transcription.text
+print("Heard:", resolution)
 
 response = client.chat.completions.create(
     model="openai/gpt-oss-20b",
