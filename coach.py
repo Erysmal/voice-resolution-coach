@@ -25,3 +25,19 @@ response = client.chat.completions.create(
 )
 
 print(response.choices[0].message.content)
+
+plan = response.choices[0].message.content
+today_line = ""
+for line in plan.splitlines():
+    if line.strip().upper().startswith("TODAY:"):
+        today_line = line.strip()
+if not today_line:
+    today_line = "Today, take one small step."
+speech = client.audio.speech.create(
+    model="canopylabs/orpheus-v1-english",
+    voice="troy",
+    input=today_line[:190],
+    response_format="wav",
+)
+speech.write_to_file("today.wav")
+print("Saved voice to today.wav")
